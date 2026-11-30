@@ -47,6 +47,8 @@
 extern motor_ctrl_t motor_left;
 extern motor_ctrl_t motor_right;
 
+uint8_t state = 2;
+
 int core0_main(void)
 {
     clock_init();                   // 获取时钟频率<务必保留>
@@ -56,18 +58,43 @@ int core0_main(void)
 
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();         // 等待所有核心初始化完毕
+    const uint8 tail[4] = {0x00U, 0x00U, 0x80U, 0x7FU};
+    memset(mt9v03x_image_1, 0xA5, sizeof(mt9v03x_image_1));
+    state = mt9v03x_double_init(mt9v03x_1); // 初始化摄像头1
     seekfree_assistant_interface_init(SEEKFREE_ASSISTANT_DEBUG_UART); //先用interface中的初始化
+    seekfree_assistant_camera_information_config(SEEKFREE_ASSISTANT_MT9V03X, mt9v03x_image_1,MT9V03X_1_W, MT9V03X_1_H); // 配置摄像头信息
     motor_ctrl_init();
-    pit_ms_init(CCU60_CH0, 25);
-    //drv_motor_set_duty(&motor_left.info, 900U);  // 设置左电机占空比
-    //drv_motor_set_duty(&motor_right.info, 900U); // 设置右电机占空比
+    //drv_motor_set_duty(&motor_right.info, 1000U);
+    pit_ms_init(CCU60_CH0, 10);
     while (TRUE)
     {
-        seekfree_assistant_oscilloscope_data.channel_num = 2;
-        seekfree_assistant_oscilloscope_data.data[0] = (float)motor_left.info.encode;
-        seekfree_assistant_oscilloscope_data.data[1] = (float)motor_right.info.encode;
-        seekfree_assistant_oscilloscope_send(&seekfree_assistant_oscilloscope_data); //再用assistent中的发送函数
-        system_delay_ms(25); // 延时25ms
+        //seekfree_assistant_oscilloscope_data.channel_num = 6;
+        //seekfree_assistant_oscilloscope_data.data[0] = (float)motor_left.info.speed;
+        //seekfree_assistant_oscilloscope_data.data[1] = (float)motor_right.info.speed;
+        //seekfree_assistant_oscilloscope_data.data[2] = (float)motor_left.info.pwm_output;
+        //seekfree_assistant_oscilloscope_data.data[3] = (float)motor_right.info.pwm_output;
+        //seekfree_assistant_oscilloscope_data.data[4] = (float)(motor_left.pid.integral * motor_left.pid.ki);
+        //seekfree_assistant_oscilloscope_data.data[5] = (float)(motor_right.pid.integral * motor_right.pid.ki);
+        //seekfree_assistant_oscilloscope_send(&seekfree_assistant_oscilloscope_data); //再用assistent中的发送函数
+
+          float data[6] = {
+            (float)motor_left.info.speed,
+            (float)motor_right.info.speed,
+            (float)motor_left.info.pwm_output,
+            (float)motor_right.info.pwm_output,
+            motor_left.pid.ki * motor_left.pid.integral,
+            motor_right.pid.ki * motor_right.pid.integral
+        };
+
+        uart_write_buffer(DEBUG_UART_INDEX, (const uint8 *)data, sizeof(data));
+        uart_write_buffer(DEBUG_UART_INDEX, tail, sizeof(tail));
+
+        //if(mt9v03x_finish_flag_1){
+            //mt9v03x_finish_flag_1 = 0;
+            //seekfree_assistant_camera_send(); //发送摄像头数据
+        //}
+        
+        system_delay_ms(10); // 延时25ms
         // 此处编写需要循环执行的代码
 
 

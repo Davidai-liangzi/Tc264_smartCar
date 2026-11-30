@@ -25,7 +25,7 @@
 //#define CAR_WHEEL_GEAR_TEETH          41U
 //#define CAR_EXTERNAL_GEAR_RATIO      ((float)CAR_WHEEL_GEAR_TEETH / (float)CAR_MOTOR_PINION_TEETH)
 
-#define CAR_ENCODER_COUNTS_PER_WHEEL_REV  1200.0f  // 编码器每转脉冲数, 目前是随便乱给的
+#define CAR_ENCODER_COUNTS_PER_WHEEL_REV  2368.0f  // 编码器每转脉冲数, 2371左边 2365右边
 
 #define CAR_ENCODER_MAX_COUNTS_PER_DT  30000.0f  // 编码器每dt的最大脉冲数
 
