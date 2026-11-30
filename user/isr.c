@@ -52,7 +52,7 @@ IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)
     pit_clear_flag(CCU60_CH0);
 
     //motor_ctrl(&motor_left, 300.0f, 0.01f);   // 左电机速度环控制
-    motor_ctrl(&motor_right, -300.0f, 0.01f);  // 右电机速度环控制
+    //motor_ctrl(&motor_right, -300.0f, 0.01f);  // 右电机速度环控制
     //printf("left encode: %d, right encode: %d\n", motor_left.info.encode, motor_right.info.encode);
 
 }
