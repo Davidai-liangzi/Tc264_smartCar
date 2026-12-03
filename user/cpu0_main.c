@@ -86,13 +86,13 @@ int core0_main(void)
             motor_right.pid.ki * motor_right.pid.integral
         };
 
-        uart_write_buffer(DEBUG_UART_INDEX, (const uint8 *)data, sizeof(data));
-        uart_write_buffer(DEBUG_UART_INDEX, tail, sizeof(tail));
+        //uart_write_buffer(DEBUG_UART_INDEX, (const uint8 *)data, sizeof(data));
+        //uart_write_buffer(DEBUG_UART_INDEX, tail, sizeof(tail));
 
-        //if(mt9v03x_finish_flag_1){
-            //mt9v03x_finish_flag_1 = 0;
-            //seekfree_assistant_camera_send(); //发送摄像头数据
-        //}
+        if(mt9v03x_finish_flag_1){
+            mt9v03x_finish_flag_1 = 0;
+            seekfree_assistant_camera_send(); //发送摄像头数据
+        }
         
         system_delay_ms(10); // 延时25ms
         // 此处编写需要循环执行的代码
